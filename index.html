@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2027 나의 종이 다이어리</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --desk:#e9dfcc; --paper:#fbf4e2; --ink:#4a3b2a; --sub:#8a7860; --line:#d8c8a8; --accent:#b5683c; --sun:#c0503f;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--desk:#2b241b; --paper:#3a3025; --ink:#f1e6cf; --sub:#b8a888; --line:#5a4b38; --accent:#e0905c; --sun:#e87a68;}
+}
+:root[data-theme="dark"]{--desk:#2b241b; --paper:#3a3025; --ink:#f1e6cf; --sub:#b8a888; --line:#5a4b38; --accent:#e0905c; --sun:#e87a68;}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--desk);color:var(--ink);font-family:"Gaegu","Nanum Pen Script","Malgun Gothic","Apple SD Gothic Neo",sans-serif;font-size:20px;line-height:1.4}
+.book{max-width:560px;margin:12px auto;position:relative;background:var(--paper);border-radius:6px 14px 14px 6px;box-shadow:0 3px 14px rgba(60,40,10,.25);padding:18px 16px 24px 54px}
+.spring{position:absolute;left:0;top:0;bottom:0;width:40px;background:repeating-radial-gradient(circle at 20px 16px,transparent 0 0);
+  background:radial-gradient(circle at 20px 14px,#2c2c2c 0 4px,transparent 5px),radial-gradient(circle at 20px 14px,#c9ccd1 0 9px,transparent 10px);
+  background-size:40px 28px;background-repeat:repeat-y;border-right:2px dashed var(--line)}
+h1{font-size:28px;margin:0 0 6px;text-align:center}
+.nav{display:flex;align-items:center;justify-content:space-between;margin:6px 0}
+.nav b{font-size:26px}
+button{font:inherit;color:var(--ink);background:transparent;border:2px solid var(--ink);border-radius:10px;min-height:44px;min-width:44px;padding:4px 14px;cursor:pointer}
+button:active{background:var(--line)}
+.week,.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.week span{text-align:center;color:var(--sub);font-size:17px}
+.week span:first-child,.d.sun{color:var(--sun)}
+.d{aspect-ratio:1/1;min-height:44px;padding:0;border:1px solid var(--line);border-radius:8px;position:relative;font-size:20px;background:transparent}
+.d.blank{border:0;pointer-events:none}
+.d.sel{border:2.5px solid var(--accent);font-weight:700}
+.d.today::after{content:"";position:absolute;left:50%;bottom:3px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--accent)}
+.d .mk{position:absolute;right:4px;top:3px;font-size:11px}
+.page{margin-top:16px;border-top:2px dashed var(--line);padding-top:12px}
+.page h2{font-size:24px;margin:0 0 8px}
+.moods{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.mood{border:2px solid transparent;border-radius:6px;font-size:18px;min-height:40px;padding:2px 10px;color:#4a3b2a}
+.mood.on{border-color:var(--ink);font-weight:700}
+label.t{display:block;margin:12px 0 4px;font-size:21px;font-weight:700}
+textarea,input[type=text]{width:100%;font:inherit;font-size:21px;color:var(--ink);background:transparent;border:0;outline:0;resize:none}
+.lined{line-height:32px;min-height:224px;padding:0 4px;background:repeating-linear-gradient(transparent 0,transparent 31px,var(--line) 31px,var(--line) 32px);background-attachment:local}
+.box{border:2px dashed var(--line);border-radius:10px;padding:8px 12px;margin-top:12px}
+.box textarea{line-height:30px;min-height:90px;background:repeating-linear-gradient(transparent 0,transparent 29px,var(--line) 29px,var(--line) 30px);background-attachment:local}
+.todo{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);min-height:46px}
+.todo input[type=checkbox]{width:26px;height:26px;accent-color:var(--accent);flex:none}
+.todo.done input[type=text]{text-decoration:line-through;color:var(--sub)}
+.msg{font-size:16px;color:var(--sub);text-align:right;min-height:22px;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="book">
+  <div class="spring"></div>
+  <h1>2027 나의 종이 다이어리</h1>
+  <div class="nav"><button id="prev" aria-label="이전 달">◀</button><b id="ym"></b><button id="next" aria-label="다음 달">▶</button></div>
+  <div class="week"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+  <div class="grid" id="grid"></div>
+
+  <div class="page">
+    <h2 id="title"></h2>
+    <div class="moods" id="moods"></div>
+    <label class="t" for="diary">오늘의 일기</label>
+    <textarea id="diary" class="lined" placeholder="오늘 하루를 적어보세요"></textarea>
+    <label class="t">오늘 할 일 (3개까지)</label>
+    <div id="todos"></div>
+    <div class="box" id="sunday" hidden>
+      <label class="t" for="prayer" style="margin-top:0">🙏 기도순서</label>
+      <textarea id="prayer" placeholder="순서대로 이름을 적어주세요"></textarea>
+      <label class="t" for="kitchen">🍚 주방봉사 명단</label>
+      <textarea id="kitchen" placeholder="봉사하는 분들 이름을 적어주세요"></textarea>
+    </div>
+    <div class="msg" id="msg"></div>
+  </div>
+</div>
+
+<script>
+var KEY="diary2027", data={};
+try{data=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){data={}}
+var MOODS=[["행복","#fff08a"],["평온","#bfeccd"],["설렘","#ffc9dc"],["우울","#bcd8f5"],["화남","#ffcfb0"]];
+var now=new Date(), start=(now.getFullYear()===2027)?now:new Date(2027,0,1);
+var month=start.getMonth(), sel=key(start.getFullYear(),start.getMonth(),start.getDate()), todayKey=(now.getFullYear()===2027)?key(2027,now.getMonth(),now.getDate()):"";
+var $=function(i){return document.getElementById(i)};
+function key(y,m,d){return y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0")}
+function blank(){return {diary:"",mood:"",todos:[{t:"",d:false},{t:"",d:false},{t:"",d:false}],prayer:"",kitchen:""}}
+function ent(k){if(!data[k])data[k]=blank();return data[k]}
+function has(k){var e=data[k];return !!e&&(e.diary||e.mood||e.prayer||e.kitchen||e.todos.some(function(t){return t.t}))}
+var timer;
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(data));$("msg").textContent="✓ 저장되었어요"}catch(e){$("msg").textContent="저장하지 못했어요 (브라우저 설정을 확인해주세요)"}
+  clearTimeout(timer);timer=setTimeout(function(){$("msg").textContent=""},1500);
+}
+function moodColor(k){var e=data[k];if(!e||!e.mood)return "";for(var i=0;i<MOODS.length;i++)if(MOODS[i][0]===e.mood)return MOODS[i][1];return ""}
+function drawCal(){
+  $("ym").textContent="2027년 "+(month+1)+"월";
+  var g=$("grid");g.innerHTML="";
+  var first=new Date(2027,month,1).getDay(), days=new Date(2027,month+1,0).getDate();
+  for(var i=0;i<first;i++){var b=document.createElement("button");b.className="d blank";b.tabIndex=-1;g.appendChild(b)}
+  for(var d=1;d<=days;d++){
+    (function(d){
+      var k=key(2027,month,d), b=document.createElement("button"), c=moodColor(k);
+      b.className="d"+((first+d-1)%7===0?" sun":"")+(k===sel?" sel":"")+(k===todayKey?" today":"");
+      b.textContent=d;
+      if(c)b.style.background="linear-gradient(transparent 38%,"+c+" 38%,"+c+" 88%,transparent 88%)";
+      if(has(k)&&!c){var m=document.createElement("span");m.className="mk";m.textContent="✎";b.appendChild(m)}
+      b.onclick=function(){sel=k;drawCal();drawPage()};
+      g.appendChild(b);
+    })(d);
+  }
+}
+function drawPage(){
+  var p=sel.split("-").map(Number), dt=new Date(p[0],p[1]-1,p[2]), e=data[sel]||blank();
+  $("title").textContent=p[1]+"월 "+p[2]+"일 "+"일월화수목금토"[dt.getDay()]+"요일";
+  $("diary").value=e.diary;
+  $("sunday").hidden=dt.getDay()!==0;
+  $("prayer").value=e.prayer;$("kitchen").value=e.kitchen;
+  var m=$("moods");m.innerHTML="";
+  MOODS.forEach(function(x){
+    var b=document.createElement("button");b.className="mood"+(e.mood===x[0]?" on":"");b.textContent=x[0];b.style.background=x[1];
+    b.onclick=function(){var en=ent(sel);en.mood=(en.mood===x[0]?"":x[0]);save();drawCal();drawPage()};
+    m.appendChild(b);
+  });
+  var t=$("todos");t.innerHTML="";
+  e.todos.forEach(function(td,i){
+    var r=document.createElement("div");r.className="todo"+(td.d?" done":"");
+    var c=document.createElement("input");c.type="checkbox";c.checked=td.d;c.setAttribute("aria-label",(i+1)+"번 할 일 완료");
+    var x=document.createElement("input");x.type="text";x.value=td.t;x.placeholder=(i+1)+"번 할 일";x.maxLength=60;
+    c.onchange=function(){ent(sel).todos[i].d=c.checked;r.classList.toggle("done",c.checked);save()};
+    x.oninput=function(){ent(sel).todos[i].t=x.value;save();drawCalSoft()};
+    r.appendChild(c);r.appendChild(x);t.appendChild(r);
+  });
+}
+function drawCalSoft(){drawCal()}
+$("diary").oninput=function(){ent(sel).diary=this.value;save();drawCalSoft()};
+$("prayer").oninput=function(){ent(sel).prayer=this.value;save();drawCalSoft()};
+$("kitchen").oninput=function(){ent(sel).kitchen=this.value;save();drawCalSoft()};
+$("prev").onclick=function(){if(month>0){month--;drawCal()}};
+$("next").onclick=function(){if(month<11){month++;drawCal()}};
+drawCal();drawPage();
+</script>
+</body>
+</html>
